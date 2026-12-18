@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mana Ooru – Smart Community Platform</title>
+<meta name="description" content="Mana Ooru connects citizens and local authorities to report, track and resolve civic issues.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Noto+Sans+Telugu:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ============ Design tokens ============ */
+:root{
+  --ground:#E6E1D9; --ink:#2F2B27; --ink-2:#4A443E; --muted:#5E574F; --faint:#6B645C;
+  --accent:#5E6B4E; --accent-2:#3F5A37; --line:rgba(47,43,39,.12); --cream:#F7F4EF;
+  --track:#DDD6CB; --sand:#CFC6B8; --danger:#8A3B2E;
+  --glass:rgba(255,255,255,.44); --glass-border:rgba(255,255,255,.8);
+  --shadow:0 14px 36px rgba(70,58,44,.10); --shadow-lg:0 22px 48px rgba(70,58,44,.16);
+  --r-sm:14px; --r-md:20px; --r-lg:26px; --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Manrope,system-ui,sans-serif;color:var(--ink);min-height:100vh;
+  background:radial-gradient(1100px 620px at 85% -5%,#F8F5F0 0%,rgba(248,245,240,0) 60%),radial-gradient(900px 600px at -10% 35%,#F2EEE7 0%,rgba(242,238,231,0) 60%),var(--ground);background-attachment:fixed}
+a{color:var(--ink)} a:hover{color:var(--accent)}
+h1,h2,h3{margin:0}
+p{margin:0}
+.te{font-family:'Noto Sans Telugu',sans-serif}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:12px;top:-60px;background:var(--ink);color:var(--cream);padding:10px 16px;border-radius:10px;z-index:100;transition:top .2s}.skip:focus{top:12px}
+
+/* ============ Primitives ============ */
+.g{background:var(--glass);border:1px solid var(--glass-border);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);box-shadow:var(--shadow)}
+.lift{transition:transform .35s var(--ease),box-shadow .35s}.lift:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg)}
+.btn{font:inherit;font-weight:700;font-size:15px;cursor:pointer;border:0;border-radius:999px;padding:14px 22px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;min-height:44px;transition:transform .2s,background .2s,box-shadow .2s,color .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(47,43,39,.18)}.btn:active{transform:scale(.97)}
+.btn-dark{background:var(--ink);color:var(--cream)}.btn-dark:hover{color:var(--cream)}
+.btn-light{background:rgba(255,255,255,.78);color:var(--ink)}
+.btn-ghost{background:transparent;color:var(--ink-2);box-shadow:none!important}
+.btn-sm{font-size:13px;padding:10px 14px}
+.plain{font:inherit;cursor:pointer;border:0;background:transparent;color:inherit;text-align:left;padding:0}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.field{font:inherit;font-size:15px;color:var(--ink);background:rgba(255,255,255,.78);border:1px solid rgba(47,43,39,.14);border-radius:var(--r-sm);padding:12px 14px;width:100%}
+.chip{font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap;display:inline-block}
+.label{font-size:13px;color:var(--muted)}
+.eyebrow{font-size:13px;letter-spacing:.2em;color:var(--accent);font-weight:600}
+.card{border-radius:var(--r-lg);padding:22px}
+.inner{background:rgba(255,255,255,.62);border-radius:var(--r-md)}
+.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.row{display:flex;align-items:center}
+.wrap{display:flex;flex-wrap:wrap}
+.track{height:8px;border-radius:99px;background:var(--track);overflow:hidden}
+.track>span{display:block;height:100%;border-radius:99px;transform-origin:left;animation:growx 1s var(--ease) .2s both}
+.bars{display:flex;align-items:flex-end;gap:8px}
+.bars span{flex:1;border-radius:6px;background:var(--sand);transform-origin:bottom;animation:grow 1s var(--ease) .3s both}
+.bars span.hi{background:var(--accent)}
+
+/* ============ Motion ============ */
+@keyframes rise{from{opacity:0;transform:translateY(20px)}}
+@keyframes floaty{50%{transform:translateY(-10px)}}
+@keyframes ring{from{stroke-dashoffset:175.9}}
+@keyframes grow{from{transform:scaleY(.05)}}
+@keyframes growx{from{transform:scaleX(0)}}
+@keyframes sh{to{background-position:-200% 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes draw{from{stroke-dashoffset:900}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(247,244,239,.6)}100%{box-shadow:0 0 0 14px rgba(247,244,239,0)}}
+@keyframes blink{50%{opacity:.3}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,20px)}}
+.in{animation:rise .7s var(--ease) both}.d1{animation-delay:.08s}.d2{animation-delay:.16s}.d3{animation-delay:.24s}.d4{animation-delay:.32s}
+.fl{animation:rise .9s .3s both,floaty 6s 1.2s ease-in-out infinite}.fl2{animation:rise .9s .45s both,floaty 7s 1.4s ease-in-out infinite}
+.anim .rv{opacity:0;transform:translateY(28px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.anim .rv.show{opacity:1;transform:none}
+.sk{background:linear-gradient(90deg,#E2DCD2 0%,#F4F0EA 50%,#E2DCD2 100%);background-size:200% 100%;animation:sh 1.2s linear infinite;border-radius:12px}
+.spinner{width:22px;height:22px;border-radius:50%;border:3px solid var(--track);border-top-color:var(--ink);animation:spin .8s linear infinite}
+
+/* ============ Splash & toast ============ */
+#splash{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:var(--ground);transition:opacity .6s,visibility .6s}
+#splash.hide{opacity:0;visibility:hidden}
+#splash .mark{font-size:22px;font-weight:600;letter-spacing:.32em;animation:rise .8s var(--ease) both}
+#splash .line{margin:16px auto 0;width:140px;height:3px;border-radius:99px;background:var(--track);overflow:hidden}
+#splash .line span{display:block;height:100%;width:100%;background:var(--ink);transform-origin:left;animation:growx 1s var(--ease) both}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:150;background:var(--ink);color:var(--cream);font-size:14px;font-weight:600;padding:14px 20px;border-radius:999px;box-shadow:0 16px 40px rgba(47,43,39,.3);display:none;max-width:calc(100% - 32px)}
+#toast.show{display:block;animation:toastIn .35s var(--ease) both}
+
+/* ============ Landing ============ */
+.container{max-width:1240px;margin:0 auto;padding:0 28px}
+.topnav{padding:22px 28px;max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.brand{text-decoration:none;display:flex;align-items:baseline;gap:10px}
+.brand b{font-size:20px;font-weight:600;letter-spacing:.28em;color:var(--ink)}
+.brand span{font-size:14px;color:var(--muted)}
+.nl{text-decoration:none;color:var(--ink-2);font-size:14px;font-weight:500;padding:10px 4px}
+.hero{display:flex;flex-wrap:wrap;align-items:center;gap:48px;padding-top:40px;padding-bottom:80px}
+.hero h1{font-size:clamp(44px,6vw,76px);line-height:1.02;font-weight:300;letter-spacing:-.03em;margin-top:24px}
+.hero p.lead{margin-top:26px;max-width:500px;font-size:18px;line-height:1.6;color:var(--muted)}
+.stage{position:relative;max-width:580px;height:660px;margin:0 auto}
+.phone{position:absolute;left:50%;top:10px;width:286px;height:600px;margin-left:-143px;border-radius:46px;background:#1F1D1B;padding:10px;box-shadow:0 40px 80px rgba(47,43,39,.28),inset 0 0 0 2px #3A3631}
+.screen{width:100%;height:100%;border-radius:37px;overflow:hidden;background:linear-gradient(180deg,#F4F1EC,#E9E4DC);padding:40px 18px 18px;display:flex;flex-direction:column;gap:12px}
+.float{position:absolute;width:132px;border-radius:20px;padding:14px}
+.mini-toggle{width:26px;height:15px;border-radius:99px;background:var(--accent);position:relative}
+.mini-toggle::after{content:"";position:absolute;right:2px;top:2px;width:11px;height:11px;border-radius:50%;background:#fff}
+.mini-toggle.off{background:#CFC8BC}.mini-toggle.off::after{right:auto;left:2px}
+.grid-auto{display:grid;gap:18px}
+.section{padding-bottom:110px}
+.section h2{margin-top:14px;font-size:clamp(32px,4vw,48px);font-weight:300;letter-spacing:-.02em}
+.step h3,.feat h3{font-size:19px;font-weight:600}
+.step p,.feat p{margin-top:10px;font-size:15px;line-height:1.6;color:var(--muted)}
+.feat{display:flex;gap:18px}
+.feat .ic{flex:none;width:48px;height:48px;border-radius:16px;background:#fff;display:grid;place-items:center}
+footer.site{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:30px;padding-bottom:40px}
+@media (max-width:760px){.float{display:none}.stage{height:620px}}
+
+/* ============ App shell ============ */
+.shell{min-height:100vh;padding:20px;display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.side{flex:1 1 220px;border-radius:28px;padding:22px 16px;display:flex;flex-direction:column;gap:20px}
+.mainc{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:20px}
+.navbtn{flex:1 1 180px;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;border:0;background:transparent;color:var(--ink-2);text-decoration:none;transition:background .2s,color .2s}
+.navbtn:hover{background:rgba(255,255,255,.55);color:var(--ink)}
+.navbtn[aria-current="page"]{background:var(--ink);color:var(--cream)}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+.topbar h1{font-size:32px;font-weight:300;letter-spacing:-.02em;margin-top:2px}
+.avatar{width:46px;height:46px;border-radius:50%;background:var(--sand);display:grid;place-items:center;font-weight:700;font-size:15px;flex:none}
+.iconbtn{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;position:relative;cursor:pointer;border:1px solid var(--glass-border);background:var(--glass)}
+.dot{position:absolute;top:10px;right:11px;width:8px;height:8px;border-radius:50%;background:#B4532A}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}
+.kpi{border-radius:22px;padding:18px 20px}
+.kpi .v{font-size:34px;font-weight:300;margin-top:6px}
+.kpi .n{font-size:12px;font-weight:600}
+.issue{display:flex;align-items:center;gap:14px;padding:12px;border-radius:18px;background:rgba(255,255,255,.62)}
+.tile{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center}
+.vote{flex:none;min-width:62px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:4px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;border:0;background:rgba(255,255,255,.88);color:var(--ink);transition:transform .2s,background .2s,color .2s}
+.vote[aria-pressed="true"]{background:var(--ink);color:var(--cream)}
+.vote:active{transform:scale(.9)}
+.sel{cursor:pointer;border:0;font:inherit;transition:transform .2s,background .2s,color .2s,box-shadow .2s}
+.sel[aria-pressed="true"]{background:var(--ink)!important;color:var(--cream)!important;box-shadow:0 12px 28px rgba(47,43,39,.22)}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.steps li{flex:1 1 160px;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.35);font-size:14px;font-weight:600;color:var(--muted)}
+.steps li .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--track);color:var(--ink-2)}
+.steps li.on{background:rgba(255,255,255,.85);color:var(--ink)}
+.steps li.on .n,.steps li.done .n{background:var(--ink);color:var(--cream)}
+.steps li.done{color:var(--ink)}
+.catgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:18px}
+.cat{padding:18px;border-radius:20px;display:flex;flex-direction:column;gap:14px;background:rgba(255,255,255,.65);color:var(--ink);text-align:left}
+.cat .icon{width:28px;height:28px;stroke-width:1.7}
+.cat b{font-size:16px}.cat small{font-size:12px;opacity:.8}
+.timeline{list-style:none;margin:0;padding:0}
+.timeline li{display:flex;gap:14px}
+.timeline .rail{display:flex;flex-direction:column;align-items:center;width:22px}
+.timeline .dotx{width:18px;height:18px;border-radius:50%;flex:none;background:var(--track)}
+.timeline .ln{width:2px;flex:1;min-height:26px;background:var(--track);transform-origin:top;animation:grow .8s var(--ease) both}
+.timeline li.done .dotx{background:var(--ink)}.timeline li.done .ln{background:var(--ink)}
+.timeline li.now .dotx{background:var(--accent);box-shadow:0 0 0 6px rgba(94,107,78,.2)}
+.timeline li:last-child .ln{background:transparent}
+.timeline .t{padding-bottom:16px}
+.timeline .t b{display:block;font-size:15px}.timeline .t span{font-size:13px;color:var(--muted)}
+.timeline li.todo .t b{color:var(--faint)}
+.map{position:relative;border-radius:28px;overflow:hidden;height:600px;background:#ECE7DF}
+.map svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.pin{position:absolute;transform:translate(-50%,-100%);width:44px;height:52px;border:0;background:transparent;padding:0;cursor:pointer;display:grid;place-items:start center;transition:transform .25s}
+.pin:hover{transform:translate(-50%,-100%) scale(1.15)}
+.pin i{width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:grid;place-items:center;box-shadow:0 6px 14px rgba(47,43,39,.3)}
+.pin i::after{content:"";width:12px;height:12px;border-radius:50%;background:#fff}
+.pin[aria-pressed="true"] i{box-shadow:0 0 0 5px rgba(255,255,255,.9),0 10px 20px rgba(47,43,39,.35)}
+.legend span{display:flex;align-items:center;gap:8px}.legend i{width:12px;height:12px;border-radius:50%}
+
+/* table */
+.t{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;min-width:720px}
+.t th{font-size:12px;font-weight:600;color:var(--muted);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+.t td{padding:12px;border-bottom:1px solid rgba(47,43,39,.08);vertical-align:middle}
+.t tbody tr{transition:background .2s}.t tbody tr:hover,.t tbody tr.cur{background:rgba(255,255,255,.6)}
+.t tbody tr:last-child td{border-bottom:0}
+
+/* mobile phone view */
+.phonewrap{min-height:100vh;display:grid;place-items:center;padding:24px}
+.ph{width:390px;max-width:100%;height:844px;border-radius:44px;overflow:hidden;position:relative;background:radial-gradient(500px 400px at 100% 0%,#F8F5F0 0%,rgba(248,245,240,0) 70%),linear-gradient(180deg,#EEEAE3,#E3DDD4);padding:28px 20px 0;display:flex;flex-direction:column;gap:14px;box-shadow:0 40px 80px rgba(47,43,39,.2)}
+.switch{width:44px;height:26px;border-radius:99px;position:relative;border:0;padding:0;cursor:pointer;background:#BDB5A8;transition:background .25s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.15);transition:left .25s}
+.switch[aria-checked="true"]{background:var(--accent)}.switch[aria-checked="true"]::after{left:21px}
+.tabbar{position:absolute;left:16px;right:16px;bottom:22px;border-radius:26px;padding:8px 10px;display:flex;justify-content:space-around;align-items:center}
+.tabbar a{width:44px;height:44px;display:grid;place-items:center;color:var(--faint)}
+.tabbar a.fab{width:54px;height:54px;border-radius:50%;background:var(--ink);color:var(--cream);box-shadow:0 10px 20px rgba(47,43,39,.3)}
+.viewswitch{position:fixed;right:16px;bottom:16px;z-index:90;border-radius:999px;padding:6px;display:flex;gap:4px}
+.viewswitch a{font-size:12px;font-weight:700;text-decoration:none;padding:9px 12px;border-radius:999px;color:var(--ink-2)}
+.viewswitch a[aria-current="page"]{background:var(--ink);color:var(--cream)}
+
+body{padding-bottom:72px}
+@media (max-width:640px){
+  .issue{flex-wrap:wrap}.issue>button.plain{flex:1 1 calc(100% - 64px)!important}.issue .chip{margin-left:60px}.issue .vote{margin-left:auto}
+  .navbtn{flex:1 1 140px;padding:11px 12px;font-size:14px}.side .inner{display:none}
+  .shell{padding:12px;gap:14px}.topbar input{width:100%!important;flex:1 1 200px}
+  .viewswitch{left:12px;right:12px;bottom:12px;justify-content:space-between}.viewswitch a{padding:9px 8px;font-size:11px}
+  .card{padding:18px}.map{height:480px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#app">Skip to content</a>
+<div id="splash" aria-hidden="true"><div><div class="mark">MANA OORU</div><div class="line"><span></span></div></div></div>
+<div id="app" tabindex="-1"></div>
+<nav class="viewswitch g" aria-label="Prototype views" id="viewswitch"></nav>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =========================================================
+   Mana Ooru – Smart Community Platform (prototype)
+   Plain HTML/CSS/JS. All data below is SAMPLE data.
+   Routes:  #/  landing · #/app/<tab> citizen app · #/authority · #/mobile
+   ========================================================= */
+
+/* ---------- Icons ---------- */
+const IC = {
+  home:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',
+  plus:'M12 5v14M5 12h14',
+  track:'M3 12h4l3-8 4 16 3-8h4',
+  map:'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14',
+  users:'M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 20v-1a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
+  garbage:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
+  pothole:'M12 3L2 21h20L12 3zM12 10v5M12 18h.01',
+  drainage:'M2 8c3 0 3-2 6-2s3 2 6 2 3-2 6-2M2 14c3 0 3-2 6-2s3 2 6 2 3-2 6-2M2 20c3 0 3-2 6-2s3 2 6 2 3-2 6-2',
+  water:'M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z',
+  light:'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z',
+  other:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 8v5M12 16h.01',
+  bell:'M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0',
+  camera:'M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z',
+  shield:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
+  check:'M5 12l5 5 9-10',
+  arrow:'M5 12h14M13 6l6 6-6 6',
+  up:'M12 19V5M6 11l6-6 6 6',
+  leaf:'M5 19c0-8 6-14 15-14 0 9-6 15-14 15M5 19l7-7',
+  chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',
+  mic:'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3'
+};
+const icon = (k, cls = '', style = '') => `<svg class="icon ${cls}" style="${style}" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+/* ---------- Sample data ---------- */
+const CATS = {
+  garbage: { label:'Garbage', hint:'Overflowing bins, dumping', dept:'Sanitation · Ward 8', tint:'#E6DED0', photo:'linear-gradient(160deg,#D8CFBF,#B9AD98)' },
+  pothole: { label:'Pothole', hint:'Damaged roads', dept:'Roads & Engineering', tint:'#E3DDD4', photo:'linear-gradient(160deg,#CBC2B3,#8E8474)' },
+  drainage:{ label:'Drainage', hint:'Blocked or overflowing', dept:'Drainage · Ward 8', tint:'#D9E2E3', photo:'linear-gradient(160deg,#C9D3D2,#93A3A3)' },
+  water:   { label:'Water', hint:'Shortage, leaks, quality', dept:'Water Supply', tint:'#DCE5EC', photo:'linear-gradient(160deg,#D3DEE6,#9FB2C1)' },
+  light:   { label:'Streetlight', hint:'Not working, flickering', dept:'Electrical · Ward 8', tint:'#EEE6D2', photo:'linear-gradient(160deg,#E6DCC3,#B9A981)' },
+  other:   { label:'Other', hint:'Anything else civic', dept:'Ward 8 office', tint:'#E4E0EA', photo:'linear-gradient(160deg,#DAD5E2,#A9A1B8)' }
+};
+const ST = {
+  reported: { label:'Reported', fg:'#6E4F1F', bg:'#F1E4CC', pin:'#B07A2A', idx:0 },
+  ack:      { label:'Acknowledged', fg:'#4F3F70', bg:'#E6E0F0', pin:'#6A5A8E', idx:1 },
+  progress: { label:'In progress', fg:'#2F5675', bg:'#DCE6EE', pin:'#2F5675', idx:3 },
+  resolved: { label:'Resolved', fg:'#3F5A37', bg:'#DCE7D6', pin:'#4E6B45', idx:4 }
+};
+const ISSUES = [
+  { id:'MN-2033', cat:'drainage', title:'Blocked drain flooding street', place:'PM Palem 2nd Road', dist:'900 m', ago:'6 days ago', st:'progress', votes:31, who:'M. Suresh · Drainage', due:'17 Dec', sla:'Overdue 6 h', over:true, pri:'High', x:'74%', y:'70%', mine:true },
+  { id:'MN-2041', cat:'pothole', title:'Pothole on Main Road', place:'Madhurawada bus stop', dist:'120 m', ago:'2 days ago', st:'progress', votes:23, who:'K. Ravi · Roads', due:'19 Dec', sla:'1 d 4 h left', over:false, pri:'High', x:'56%', y:'46%', mine:true },
+  { id:'MN-2038', cat:'garbage', title:'Overflowing garbage bin', place:'Kommadi junction', dist:'450 m', ago:'3 days ago', st:'ack', votes:14, who:'S. Padma · Sanitation', due:'17 Dec', sla:'Overdue 2 h', over:true, pri:'Medium', x:'30%', y:'30%', mine:true },
+  { id:'MN-2045', cat:'water', title:'No water supply since Monday', place:'Sector 4, Madhurawada', dist:'600 m', ago:'Yesterday', st:'reported', votes:9, who:'Not assigned', due:'20 Dec', sla:'18 h left', over:false, pri:'High', x:'44%', y:'68%', mine:true },
+  { id:'MN-2029', cat:'light', title:'Streetlight not working', place:'Rushikonda Road', dist:'1.2 km', ago:'4 days ago', st:'progress', votes:6, who:'A. Naidu · Electrical', due:'19 Dec', sla:'2 d left', over:false, pri:'Medium', x:'82%', y:'38%', mine:false },
+  { id:'MN-2047', cat:'garbage', title:'Garbage dumped on vacant plot', place:'Midhilapuri Colony', dist:'800 m', ago:'5 hours ago', st:'reported', votes:4, who:'Not assigned', due:'21 Dec', sla:'3 d left', over:false, pri:'Low', x:'18%', y:'62%', mine:false },
+  { id:'MN-2044', cat:'pothole', title:'Broken road edge near school', place:'Chandrampalem', dist:'1.4 km', ago:'5 days ago', st:'ack', votes:11, who:'K. Ravi · Roads', due:'16 Dec', sla:'Overdue 1 d', over:true, pri:'Medium', x:'26%', y:'82%', mine:false },
+  { id:'MN-2026', cat:'drainage', title:'Open manhole cover', place:'Kommadi Main Road', dist:'700 m', ago:'9 days ago', st:'resolved', votes:18, who:'M. Suresh · Drainage', due:'Closed 14 Dec', sla:'Closed', over:false, pri:'High', x:'38%', y:'20%', mine:true }
+];
+const STEP_LABELS = ['Reported','Acknowledged','Assigned to field team','Work in progress','Resolved with photo proof'];
+const STEP_NOTES = ['14 Dec, 9:12 AM · with photo','14 Dec, 11:40 AM · Ward 8 office','15 Dec, 8:05 AM · deadline set','16 Dec, 10:30 AM · crew on site','Officer uploaded an after photo'];
+const TEAMS = ['Not assigned','K. Ravi · Roads','S. Padma · Sanitation','M. Suresh · Drainage','A. Naidu · Electrical','R. Devi · Water'];
+const EVENTS = [
+  { id:'e1', mon:'DEC', day:'20', title:'Beach Road clean-up drive', place:'RK Beach stretch', time:'7:00 AM', count:42 },
+  { id:'e2', mon:'DEC', day:'27', title:'Plant 200 saplings', place:'Madhurawada Park', time:'6:30 AM', count:28 },
+  { id:'e3', mon:'JAN', day:'03', title:'Drain desilting awareness walk', place:'PM Palem', time:'5:00 PM', count:15 }
+];
+const BOARD = [['Ward 8 · Madhurawada',820],['Ward 5 · MVP Colony',760],['Ward 12 · Seethammadhara',690],['Ward 3 · Gajuwaka',610],['Ward 9 · Rushikonda',540]];
+
+/* ---------- State ---------- */
+const S = {
+  step:1, cat:'pothole', photo:false, sev:'Medium', voice:false, newTicket:null,
+  sel:'MN-2041', filter:'all', pin:'MN-2041', up:{}, joined:{ e2:true }, verified:{},
+  tab:'all', asel:'MN-2033', ast:{}, awho:{}, note:'Select an issue to see details, assign a team or update its status.',
+  alerts:{ a:true, b:true, c:false }, reports:[]
+};
+let timer;
+const issue = (id) => {
+  const base = [...S.reports, ...ISSUES].find((i) => i.id === id);
+  if (!base) return null;
+  const st = S.ast[id] || base.st;
+  return { ...base, st, who: S.awho[id] || base.who, votes: base.votes + (S.up[id] ? 1 : 0) };
+};
+const allIssues = () => [...S.reports, ...ISSUES].map((i) => issue(i.id));
+const chip = (st) => `<span class="chip" style="background:${ST[st].bg};color:${ST[st].fg}">${ST[st].label}</span>`;
+
+/* ---------- Toast ---------- */
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/* =========================================================
+   VIEW: Landing page
+   ========================================================= */
+function Landing(){
+  const steps = [
+    ['camera','Snap and report','Take a photo. GPS fills the location and AI suggests the category. A voice note is enough if typing is hard.'],
+    ['shield','Verified and routed','Duplicate reports nearby are merged. The issue goes to the right ward officer, with a deadline.'],
+    ['track','Track it live','See every stage with a timestamp: acknowledged, assigned, in progress. Neighbours can add a “me too”.'],
+    ['check','Confirm the fix','The officer uploads an after photo. You confirm it, or reopen it if the job isn’t really done.']
+  ];
+  const feats = [
+    ['map','Live issue map','Every open report in your area, colour-coded by status, so you can see what’s already reported.'],
+    ['up','“Me too” and smart merging','Twenty reports of one pothole become one issue with twenty voices, and it moves up the queue.'],
+    ['check','Citizen-verified resolution','An issue closes only after a before-and-after photo, and residents can reopen it.'],
+    ['camera','AI photo triage','A vision model spots garbage, potholes and standing water in the photo and suggests the category.'],
+    ['chart','Ward transparency','Public scorecards for every ward: open issues, average fix time, and the most common problems.'],
+    ['leaf','Community drives','Organise clean-ups and tree planting. Volunteers earn badges, and wards climb the green leaderboard.']
+  ];
+  return `
+<header class="topnav">
+  <a class="brand" href="#/"><b>MANA OORU</b><span class="te" lang="te">మన ఊరు</span></a>
+  <nav aria-label="Main" class="wrap row" style="gap:22px">
+    <a class="nl" href="#how">How it works</a><a class="nl" href="#features">Features</a>
+    <a class="nl" href="#/authority">For authorities</a>
+    <a class="btn btn-dark btn-sm" href="#/app/report">Report an issue</a>
+  </nav>
+</header>
+<main>
+<section class="container hero">
+  <div style="flex:1 1 440px;min-width:0">
+    <div class="g in row" style="display:inline-flex;gap:8px;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:500;color:var(--ink-2)"><span style="width:8px;height:8px;border-radius:50%;background:var(--accent)"></span>Civic action for every ward</div>
+    <h1 class="in d1">Your street.<br>Your voice.<br><b style="font-weight:600">Fixed, together.</b></h1>
+    <p class="lead in d2">Mana Ooru connects citizens with local authorities. Report garbage, potholes, drainage and water problems in seconds, follow every fix in real time, and confirm the work is really done.</p>
+    <div class="wrap in d3" style="gap:12px;margin-top:34px">
+      <a class="btn btn-dark" href="#/app/report" style="padding:16px 26px">Report an issue ${icon('arrow','', 'width:18px;height:18px')}</a>
+      <a class="btn g" href="#/authority" style="padding:16px 26px;color:var(--ink)">Authority panel</a>
+    </div>
+    <div class="wrap in d4" style="gap:26px;margin-top:36px;font-size:13px;color:var(--muted)">
+      <span class="row" style="gap:8px">${icon('check','', 'width:16px;height:16px;color:var(--accent)')}Photo proof on every fix</span>
+      <span class="row" style="gap:8px">${icon('check','', 'width:16px;height:16px;color:var(--accent)')}<span><span class="te" lang="te">తెలుగు</span> · <span lang="hi">हिन्दी</span> · English</span></span>
+    </div>
+  </div>
+  <div style="flex:1 1 480px;min-width:0">
+    <div class="stage">
+      <div class="phone in d1"><div class="screen">
+        <div class="row" style="justify-content:space-between"><div><div style="font-size:10px;color:var(--faint)">Good evening</div><div style="font-size:15px;font-weight:600;letter-spacing:.2em">LAKSHMI</div></div><span style="width:30px;height:30px;border-radius:50%;background:#D9D2C6;display:grid;place-items:center">${icon('bell','', 'width:14px;height:14px')}</span></div>
+        <div style="border-radius:18px;background:#fff;padding:12px;box-shadow:0 6px 16px rgba(70,58,44,.08)">
+          <div style="height:70px;border-radius:12px;background:linear-gradient(135deg,#CFC6B8,#E8E2D8);position:relative;overflow:hidden"><div style="position:absolute;left:0;right:0;top:34px;height:8px;background:#B8AE9F"></div><div style="position:absolute;left:60%;top:22px;width:14px;height:14px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#3F6A8A"></div></div>
+          <div style="margin-top:10px;font-size:12px;font-weight:600">Pothole on Main Road</div>
+          <div class="row" style="justify-content:space-between;margin-top:4px"><span style="font-size:10px;color:var(--faint)">MN-2041 · Ward 8</span><span style="font-size:9px;font-weight:700;color:#2F5675;background:#DCE6EE;padding:3px 8px;border-radius:99px">IN PROGRESS</span></div>
+        </div>
+        <div style="font-size:11px;font-weight:600;color:var(--ink-2)">Today in your ward</div>
+        ${[['Garbage pickup',1],['Water supply 6–8 AM',1],['Clean-up drive alerts',0]].map(([l,on]) => `<div class="row" style="justify-content:space-between;background:rgba(255,255,255,.7);border-radius:12px;padding:9px 10px;font-size:11px"><span>${l}</span><span class="mini-toggle ${on?'':'off'}"></span></div>`).join('')}
+        <div style="border-radius:14px;background:rgba(255,255,255,.7);padding:10px 12px"><div class="row" style="justify-content:space-between;font-size:10px;color:var(--faint)"><span>Issues resolved</span><b style="color:#4E6B45">+24%</b></div><svg viewBox="0 0 200 50" style="width:100%;height:44px;margin-top:4px" aria-hidden="true"><path d="M0 40 C20 38 30 30 50 32 S80 20 100 24 S140 10 160 14 S190 4 200 6" fill="none" stroke="#2F2B27" stroke-width="2"/></svg></div>
+        <div class="row" style="margin-top:auto;justify-content:space-around;background:#fff;border-radius:18px;padding:8px">${icon('home','', 'width:18px;height:18px')}${icon('map','', 'width:18px;height:18px;color:#8A837A')}<span style="width:34px;height:34px;border-radius:50%;background:var(--accent);display:grid;place-items:center;color:#fff">${icon('plus','', 'width:16px;height:16px')}</span>${icon('track','', 'width:18px;height:18px;color:#8A837A')}${icon('users','', 'width:18px;height:18px;color:#8A837A')}</div>
+      </div></div>
+      <div class="g float fl" style="left:-14px;top:40px"><div style="font-size:10px;letter-spacing:.14em;color:var(--faint)">SAT · 20 DEC</div><div style="margin-top:6px;font-size:14px;font-weight:600;line-height:1.3">Beach Road clean-up drive</div><div style="margin-top:8px;font-size:11px;color:var(--ink-2)">42 joined</div></div>
+      <div class="g float fl2" style="left:-14px;top:250px"><div style="font-size:11px;color:var(--muted)">Reports this week</div><div style="font-size:26px;font-weight:300">128</div><div class="bars" style="height:46px;gap:6px;margin-top:6px"><span style="height:40%"></span><span style="height:65%"></span><span style="height:50%"></span><span class="hi" style="height:90%"></span><span style="height:70%"></span></div></div>
+      <div class="g float fl row" style="left:-14px;top:450px;gap:10px"><span style="width:34px;height:34px;flex:none;border-radius:50%;background:#DCE7D6;display:grid;place-items:center;color:#3F5A37">${icon('check','', 'width:16px;height:16px')}</span><div><div style="font-size:12px;font-weight:600">Drain cleared</div><div style="font-size:10px;color:var(--muted)">Verified by 9 residents</div></div></div>
+      <div class="g float fl2" style="right:-14px;top:20px"><div style="font-size:26px;font-weight:300">27°</div><div style="font-size:12px;font-weight:600;margin-top:4px">Madhurawada</div><div style="font-size:10px;color:var(--muted)">Ward 8 · Clear evening</div></div>
+      <div class="g float fl" style="right:-14px;top:200px;text-align:center"><div style="font-size:11px;color:var(--muted)">Resolution rate</div>${ring(76)}<div style="font-size:10px;color:var(--muted)">Ward 8 · last 30 days</div></div>
+      <div class="g float fl2" style="right:-14px;top:430px"><div class="row" style="gap:8px;color:#3F6A8A">${icon('water','', 'width:18px;height:18px')}<span style="font-size:11px;color:var(--muted)">Water tanker</span></div><div style="font-size:20px;font-weight:300;margin-top:6px">ETA 4:30 PM</div><div style="font-size:10px;color:var(--muted)">Sector 3 · on the way</div></div>
+      <div class="g float in d3 row" style="width:auto;left:50%;top:auto;bottom:0;transform:translateX(-50%);gap:10px;white-space:nowrap"><a class="btn btn-dark btn-sm" href="#/app/report">Report</a><a class="btn btn-light btn-sm" href="#/app/track">Track</a><a class="btn btn-light btn-sm" href="#/app/map">Map</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="container" style="padding-bottom:100px">
+  <div class="g rv grid-auto" style="border-radius:28px;padding:28px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px">
+    ${[['6','Issue categories, from garbage to streetlights'],['4 steps','Report, route, fix, and citizen-verified close'],['3 languages','Telugu, Hindi and English, with voice notes'],['Live','Status updates and photo proof at every stage']].map(([v,t]) => `<div><div style="font-size:30px;font-weight:300">${v}</div><div style="font-size:14px;color:var(--muted);margin-top:4px">${t}</div></div>`).join('')}
+  </div>
+</section>
+
+<section id="how" class="container section">
+  <div class="eyebrow rv">HOW IT WORKS</div>
+  <h2 class="rv" style="max-width:720px">From a photo on your phone to a fixed street, in four clear steps.</h2>
+  <div class="grid-auto" style="margin-top:44px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+    ${steps.map(([ic,h,p],n) => `<article class="g lift rv step card" style="padding:26px"><div style="font-size:13px;color:var(--muted)">0${n+1}</div><div style="margin:18px 0">${icon(ic,'', 'width:30px;height:30px;stroke-width:1.6')}</div><h3>${h}</h3><p>${p}</p></article>`).join('')}
+  </div>
+</section>
+
+<section id="features" class="container section">
+  <div class="eyebrow rv">FEATURES</div>
+  <h2 class="rv" style="max-width:760px">Built for the way neighbourhoods actually work.</h2>
+  <div class="grid-auto" style="margin-top:44px;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))">
+    ${feats.map(([ic,h,p]) => `<article class="g lift rv feat card" style="padding:28px"><span class="ic">${icon(ic,'', 'width:22px;height:22px;stroke-width:1.8')}</span><div><h3>${h}</h3><p style="margin-top:8px">${p}</p></div></article>`).join('')}
+  </div>
+</section>
+
+<section class="container section">
+  <div class="g rv wrap" style="border-radius:32px;padding:40px;gap:40px;align-items:center">
+    <div style="flex:1 1 360px;min-width:0">
+      <div class="eyebrow">FOR LOCAL AUTHORITIES</div>
+      <h2 style="font-size:clamp(30px,3.6vw,44px)">One calm dashboard for every ward.</h2>
+      <p style="margin-top:16px;font-size:16px;line-height:1.6;color:var(--muted);max-width:460px">Prioritised queues, deadline timers, one-click assignment to field teams, and photo proof before anything closes.</p>
+      <a class="btn btn-dark" href="#/authority" style="margin-top:26px">Open the authority panel</a>
+    </div>
+    <div style="flex:1 1 420px;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">
+      <div class="inner" style="padding:18px"><div class="label">Open issues</div><div style="font-size:34px;font-weight:300">37</div><div style="font-size:12px;color:var(--danger);font-weight:600">6 past deadline</div></div>
+      <div class="inner" style="padding:18px"><div class="label">Avg. fix time</div><div style="font-size:34px;font-weight:300">2.4 d</div><div style="font-size:12px;color:var(--accent-2);font-weight:600">0.8 d faster</div></div>
+      <div class="inner" style="grid-column:span 2;padding:18px"><div class="label">Resolved per week</div><div class="bars" style="height:90px;gap:10px;margin-top:12px">${[45,58,52,72,66,84,96].map((h,n)=>`<span class="${n===6?'hi':''}" style="height:${h}%"></span>`).join('')}</div><div style="font-size:11px;color:var(--muted);margin-top:8px">Sample data</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="container" style="padding-bottom:60px;text-align:center">
+  <h2 class="rv" style="margin:0 auto;max-width:760px;font-size:clamp(34px,4.6vw,58px);font-weight:300;letter-spacing:-.03em;line-height:1.08">Better streets start with <b style="font-weight:600">one report.</b></h2>
+  <div class="wrap rv" style="justify-content:center;gap:12px;margin-top:30px"><a class="btn btn-dark" href="#/app/report">Report an issue</a><a class="btn g" style="color:var(--ink)" href="#/mobile">See the mobile app</a></div>
+</section>
+</main>
+<footer class="container site"><span><b style="letter-spacing:.24em;color:var(--ink)">MANA OORU</b> · Smart Community Platform</span><span>Prototype · all data shown is sample data</span></footer>`;
+}
+function ring(p, size = 76){
+  const off = (175.9 * (1 - p / 100)).toFixed(1);
+  return `<div style="position:relative;width:${size}px;height:${size}px;margin:8px auto 4px"><svg width="${size}" height="${size}" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="28" fill="none" stroke="#DDD6CB" stroke-width="7"/><circle cx="38" cy="38" r="28" fill="none" stroke="#5E6B4E" stroke-width="7" stroke-linecap="round" stroke-dasharray="175.9" stroke-dashoffset="${off}" transform="rotate(-90 38 38)" style="animation:ring 1.6s cubic-bezier(.2,.8,.2,1) .5s both"/></svg><span style="position:absolute;inset:0;display:grid;place-items:center;font-size:17px;font-weight:600">${p}%</span></div>`;
+}
+
+/* =========================================================
+   VIEW: Citizen app
+   ========================================================= */
+const APP_TABS = [['home','Home','home'],['report','Report issue','plus'],['track','Track reports','track'],['map','Issue map','map'],['community','Community','users']];
+const HEADS = { home:['Namaskaram, Lakshmi','Here’s what’s happening in Ward 8'], report:['New report','Help us fix your street'], track:['Track reports','Every step, with timestamps'], map:['Issue map','Madhurawada and nearby · sample data'], community:['Community','Drives, volunteers and wards'] };
+
+function CitizenApp(tab){
+  const [h, sub] = HEADS[tab];
+  const body = { home:AppHome, report:AppReport, track:AppTrack, map:AppMap, community:AppCommunity }[tab]();
+  return `
+<div class="shell">
+  <aside class="g side">
+    <a href="#/" style="text-decoration:none;padding:0 8px"><div style="font-size:17px;font-weight:600;letter-spacing:.26em">MANA OORU</div><div class="te" lang="te" style="font-size:13px;color:var(--muted);margin-top:2px">మన ఊరు</div></a>
+    <nav aria-label="App" class="wrap" style="gap:6px">${APP_TABS.map(([id,l,ic]) => `<a class="navbtn" href="#/app/${id}" ${id===tab?'aria-current="page"':''}>${icon(ic)}${l}</a>`).join('')}</nav>
+    <div class="inner" style="padding:16px">
+      <div class="label" style="font-size:12px">Your ward</div><div style="font-size:16px;font-weight:600;margin-top:2px">Ward 8 · Madhurawada</div><div style="font-size:12px;color:var(--muted)">Visakhapatnam</div>
+      <div class="track" style="height:6px;margin-top:12px"><span style="width:82%;background:var(--accent)"></span></div>
+      <div style="font-size:12px;color:var(--ink-2);margin-top:6px">Ward health score 82 / 100</div>
+    </div>
+    <a href="#/authority" style="font-size:13px;font-weight:600;text-decoration:none;padding:6px 8px;color:var(--ink-2)">Switch to authority panel →</a>
+  </aside>
+  <main class="mainc">
+    <header class="topbar">
+      <div><div class="label">${sub}</div><h1>${h}</h1></div>
+      <div class="row wrap" style="gap:10px">
+        <label for="q" class="sr">Search issues</label><input id="q" class="field g" type="search" placeholder="Search issues, places…" style="width:240px;border-radius:999px;padding:12px 18px" data-search>
+        <button class="iconbtn" type="button" aria-label="Notifications, 2 unread" data-act="notify">${icon('bell')}<span class="dot"></span></button>
+        <span class="avatar" aria-label="Lakshmi R.">LR</span>
+      </div>
+    </header>
+    ${body}
+  </main>
+</div>`;
+}
+
+function AppHome(){
+  const all = allIssues();
+  const near = all.filter((i) => i.st !== 'resolved').slice(0, 5);
+  const votes = Object.values(S.up).filter(Boolean).length + 7;
+  const mine = all.filter((i) => i.mine);
+  return `
+<section class="in" style="display:flex;flex-direction:column;gap:20px">
+  <div class="kpis">
+    ${[['My reports', mine.length, S.reports.length ? `${S.reports.length} submitted today` : '1 new this week','var(--ink-2)'],['In progress',mine.filter((i)=>i.st==='progress').length,'Crews on site','#2F5675'],['Resolved',mine.filter((i)=>i.st==='resolved').length,'Awaiting your check','#3F5A37'],['Me-too votes',votes,'Neighbours helped','#6E4F1F']]
+      .map(([l,v,n,c],k) => `<div class="g lift kpi in d${k+1}"><div class="label">${l}</div><div class="v">${v}</div><div class="n" style="color:${c}">${n}</div></div>`).join('')}
+  </div>
+  <div class="wrap" style="gap:20px;align-items:flex-start">
+    <div class="g card" style="flex:999 1 420px;min-width:0">
+      <div class="row wrap" style="justify-content:space-between;gap:10px"><h2 style="font-size:19px;font-weight:600">Issues near you</h2><a class="btn btn-ghost btn-sm" href="#/app/map">View on map →</a></div>
+      <div style="margin-top:12px;display:flex;flex-direction:column;gap:10px" data-list>
+        ${near.map((i) => `<div class="issue lift" data-text="${esc((i.title+' '+i.place).toLowerCase())}">
+          <span class="tile" style="background:${CATS[i.cat].tint}">${icon(i.cat,'', 'width:22px;height:22px;stroke-width:1.8')}</span>
+          <button class="plain" style="flex:1;min-width:0" data-act="open" data-id="${i.id}"><div style="font-size:15px;font-weight:600">${esc(i.title)}</div><div style="font-size:12px;color:var(--muted);margin-top:2px">${esc(i.place)} · ${i.dist} · ${i.ago}</div></button>
+          ${chip(i.st)}
+          <button class="vote" type="button" data-act="vote" data-id="${i.id}" aria-pressed="${!!S.up[i.id]}" aria-label="Me too, ${i.votes} residents">${icon('up','', 'width:14px;height:14px;stroke-width:2.4')}${i.votes}</button>
+        </div>`).join('')}
+      </div>
+    </div>
+    <div style="flex:1 1 280px;min-width:0;display:flex;flex-direction:column;gap:20px">
+      <div style="border-radius:var(--r-lg);padding:24px;background:var(--ink);color:var(--cream)">
+        <div style="font-size:13px;color:#CFC8BC">Spotted a problem?</div>
+        <div style="font-size:22px;font-weight:300;margin-top:6px;line-height:1.3">Report it in under a minute.</div>
+        <a class="btn" href="#/app/report" style="margin-top:18px;background:var(--cream);color:var(--ink);animation:pulse 2s 1s ease-out 3">${icon('plus','', 'width:16px;height:16px;stroke-width:2.4')}New report</a>
+      </div>
+      <div class="g card"><div class="label">Ward 8 this week</div>
+        <div class="row" style="align-items:flex-end;gap:8px;height:110px;margin-top:14px">${[40,55,35,70,60,85,95].map((h,n)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end"><span class="bars" style="width:100%;height:${h}%;display:block"><span class="${n===6?'hi':''}" style="display:block;height:100%"></span></span><span style="font-size:11px;color:var(--muted)">${'MTWTFSS'[n]}</span></div>`).join('')}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:10px">Issues resolved per day · sample data</div></div>
+      <div class="g card lift"><div style="font-size:11px;letter-spacing:.14em;color:var(--muted)">SAT · 20 DEC · 7:00 AM</div><div style="font-size:17px;font-weight:600;margin-top:6px">Beach Road clean-up drive</div><div style="font-size:13px;color:var(--muted);margin-top:4px">Organised by Ward 8 Green Volunteers</div><a class="btn btn-light btn-sm" href="#/app/community" style="margin-top:14px">See community drives</a></div>
+    </div>
+  </div>
+</section>`;
+}
+
+function AppReport(){
+  const c = CATS[S.cat];
+  const n = typeof S.step === 'number' ? S.step : 4;
+  const stepper = `<ol class="steps" aria-label="Report steps">${['Category','Photo & details','Location & review'].map((l,k) =>
+    `<li class="${k+1===n?'on':k+1<n?'done':''}" ${k+1===n?'aria-current="step"':''}><span class="n">${k+1<n?'✓':k+1}</span>${l}</li>`).join('')}</ol>`;
+  let inner = '';
+  if (S.step === 1) inner = `
+    <div class="in"><h2 style="font-size:22px;font-weight:600">What kind of problem is it?</h2><p style="margin-top:6px;font-size:15px;color:var(--muted)">Pick the closest match. You can change it later.</p>
+    <div class="catgrid">${Object.entries(CATS).map(([id,x]) => `<button type="button" class="sel lift cat" data-act="cat" data-id="${id}" aria-pressed="${S.cat===id}">${icon(id)}<b>${x.label}</b><small>${x.hint}</small></button>`).join('')}</div></div>`;
+  if (S.step === 2) inner = `
+    <div class="in wrap" style="gap:24px">
+      <div style="flex:1 1 300px;min-width:0"><h2 style="font-size:22px;font-weight:600">Add a photo</h2><p style="margin-top:6px;font-size:15px;color:var(--muted)">A clear photo helps the team fix it faster.</p>
+      ${S.photo ? `<div class="in" style="margin-top:16px;width:100%;aspect-ratio:4/3;border-radius:22px;overflow:hidden;position:relative;background:${c.photo}">
+          <div style="position:absolute;left:-10%;right:-10%;top:46%;height:34%;background:rgba(80,72,62,.55);transform:skewY(-4deg)"></div>
+          <div style="position:absolute;left:30%;top:30%;width:40%;height:40%;border:2px solid #F7F4EF;border-radius:10px;display:grid;place-items:center;color:#F7F4EF">${icon(S.cat,'', 'width:44px;height:44px;stroke-width:1.4')}</div>
+          <div class="g row" style="position:absolute;left:14px;bottom:14px;right:14px;border-radius:14px;padding:10px 12px;justify-content:space-between;gap:10px"><span style="font-size:13px;font-weight:600">AI suggests: ${c.label}</span><span style="font-size:12px;font-weight:700;color:var(--accent-2)">92% match</span></div>
+          <button class="btn btn-light btn-sm" type="button" data-act="photo" style="position:absolute;top:12px;right:12px">Retake</button>
+        </div>`
+      : `<label style="margin-top:16px;width:100%;aspect-ratio:4/3;border-radius:22px;border:2px dashed rgba(47,43,39,.25);background:rgba(255,255,255,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:15px;font-weight:600;color:var(--ink-2);cursor:pointer">${icon('camera','', 'width:34px;height:34px;stroke-width:1.6')}Take or upload a photo<input type="file" accept="image/*" capture="environment" class="sr" data-file></label>`}
+      </div>
+      <div style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:16px">
+        <div><label for="desc" style="font-size:14px;font-weight:600">Describe the problem</label><textarea id="desc" class="field" rows="5" style="margin-top:8px;resize:vertical;line-height:1.5" data-desc>${esc(S.desc ?? 'Large pothole near the Madhurawada bus stop. Two-wheelers are swerving into traffic to avoid it, and it fills with water when it rains.')}</textarea></div>
+        <div><div style="font-size:14px;font-weight:600">How serious is it?</div><div class="wrap" style="gap:8px;margin-top:8px">${['Low','Medium','High'].map((v) => `<button type="button" class="sel" data-act="sev" data-id="${v}" aria-pressed="${S.sev===v}" style="flex:1 1 90px;padding:12px;border-radius:14px;font-size:14px;font-weight:600;background:rgba(255,255,255,.72);color:var(--ink)">${v}</button>`).join('')}</div></div>
+        <button type="button" class="plain row inner" data-act="voice" style="gap:12px;padding:14px;font-size:14px;font-weight:600"><span style="width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;color:#fff;background:${S.voice?'var(--accent)':'var(--ink)'}">${icon('mic','', 'width:18px;height:18px')}</span><span>${S.voice?'Voice note recorded · 0:14':'Add a voice note instead'}<span style="display:block;font-size:12px;font-weight:500;color:var(--muted);margin-top:2px">Speak in Telugu, Hindi or English</span></span></button>
+      </div>
+    </div>`;
+  if (S.step === 3) inner = `
+    <div class="in wrap" style="gap:24px">
+      <div style="flex:1 1 320px;min-width:0"><h2 style="font-size:22px;font-weight:600">Confirm the location</h2>
+        <div style="margin-top:14px;height:260px;border-radius:22px;overflow:hidden;position:relative;background:#ECE7DF">
+          <svg width="100%" height="100%" viewBox="0 0 400 260" preserveAspectRatio="none" style="position:absolute;inset:0" aria-hidden="true"><path d="M-10 170 C120 150 220 190 410 120" stroke="#fff" stroke-width="22" fill="none"/><path d="M150 -10 L190 270" stroke="#fff" stroke-width="14" fill="none"/><path d="M300 -10 C280 80 330 160 300 270" stroke="#fff" stroke-width="10" fill="none"/><rect x="20" y="30" width="100" height="90" rx="10" fill="#DFD8CC"/><rect x="215" y="20" width="70" height="80" rx="10" fill="#D6DFCF"/><rect x="320" y="170" width="70" height="70" rx="10" fill="#DFD8CC"/></svg>
+          <div class="pin" style="left:46%;top:58%;pointer-events:none"><i style="background:var(--ink)"></i></div>
+          <div class="g" style="position:absolute;left:12px;top:12px;border-radius:12px;padding:8px 12px;font-size:12px;font-weight:600">GPS accuracy ± 8 m</div>
+        </div>
+        <div style="margin-top:12px;font-size:15px;font-weight:600">Near Madhurawada bus stop, NH-16</div><div style="font-size:13px;color:var(--muted)">Ward 8 · Visakhapatnam · 17.8162° N, 83.3557° E</div>
+      </div>
+      <div style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:14px">
+        ${S.cat === 'pothole' ? `<div style="border-radius:20px;padding:16px;background:#F3E8D2;color:#5A4019"><div style="font-size:14px;font-weight:700">A similar report is 40 m away</div><div style="font-size:13px;margin-top:4px;line-height:1.5">MN-2041 · “Pothole on Main Road” · 23 residents. Adding your voice moves it up the queue.</div><button class="btn btn-sm" type="button" data-act="metoo" style="margin-top:12px;background:#5A4019;color:#FBF3E4">Add “me too” instead</button></div>` : ''}
+        <div class="inner" style="padding:16px;display:flex;flex-direction:column;gap:10px;font-size:14px">
+          ${[['Category',c.label],['Severity',S.sev],['Photo',S.photo?'1 photo attached':'None'],['Voice note',S.voice?'0:14':'None'],['Goes to',c.dept]].map(([k,v]) => `<div class="row" style="justify-content:space-between;gap:10px"><span style="color:var(--muted)">${k}</span><b style="font-weight:600;text-align:right">${v}</b></div>`).join('')}
+        </div>
+        <label class="row" style="gap:10px;align-items:flex-start;font-size:13px;color:var(--ink-2);line-height:1.5"><input type="checkbox" checked style="width:18px;height:18px;margin:1px 0 0;accent-color:var(--accent)">Show my name to the ward officer (hidden from the public)</label>
+      </div>
+    </div>`;
+  if (S.step === 'sending') inner = `
+    <div class="in" style="display:flex;flex-direction:column;gap:14px" aria-live="polite">
+      <div class="row" style="gap:12px;font-size:16px;font-weight:600"><span class="spinner"></span>Submitting your report…</div>
+      <div class="sk" style="height:180px"></div><div class="row" style="gap:12px"><div class="sk" style="flex:2;height:18px"></div><div class="sk" style="flex:1;height:18px"></div></div><div class="sk" style="height:18px;width:70%"></div>
+    </div>`;
+  if (S.step === 'done') inner = `
+    <div class="in" style="text-align:center;padding:20px 0 10px" aria-live="polite">
+      <span style="width:84px;height:84px;border-radius:50%;background:#DCE7D6;display:inline-grid;place-items:center"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#3F5A37" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" stroke-dasharray="40" style="animation:draw .8s .2s ease-out both"/></svg></span>
+      <h2 style="margin-top:18px;font-size:28px;font-weight:300">Report submitted</h2>
+      <p style="margin:8px auto 0;font-size:15px;color:var(--muted);max-width:440px;line-height:1.6">Ticket <b style="color:var(--ink)">${S.newTicket}</b> has gone to ${c.dept}. We’ll notify you at every step.</p>
+      <div class="wrap" style="justify-content:center;gap:10px;margin-top:22px"><button class="btn btn-dark" type="button" data-act="open" data-id="${S.newTicket}">Track this report</button><button class="btn btn-light" type="button" data-act="restart">Report another</button></div>
+    </div>`;
+  const nav = typeof S.step === 'number' ? `<div class="row wrap" style="justify-content:space-between;gap:10px;border-top:1px solid rgba(47,43,39,.1);padding-top:18px"><button class="btn btn-ghost" type="button" data-act="back">${S.step===1?'Cancel':'← Back'}</button><button class="btn btn-dark" type="button" data-act="next" style="padding:14px 26px">${S.step===3?'Submit report':'Continue'}</button></div>` : '';
+  return `<section class="g in" style="border-radius:28px;padding:26px;display:flex;flex-direction:column;gap:24px">${typeof S.step==='number'?stepper:''}${inner}${nav}</section>`;
+}
+
+function AppTrack(){
+  const mine = allIssues().filter((i) => i.mine);
+  const cur = issue(S.sel) || mine[0];
+  const idx = ST[cur.st].idx;
+  const v = S.verified[cur.id];
+  return `
+<section class="in wrap" style="gap:20px;align-items:flex-start">
+  <div class="g" style="flex:1 1 280px;min-width:0;border-radius:var(--r-lg);padding:16px;display:flex;flex-direction:column;gap:8px">
+    <div class="label" style="padding:4px 6px">My reports</div>
+    ${mine.map((m) => `<button type="button" class="plain" data-act="open" data-id="${m.id}" ${m.id===cur.id?'aria-current="true"':''} style="padding:14px;border-radius:18px;display:flex;flex-direction:column;gap:6px;transition:background .2s,box-shadow .2s;background:${m.id===cur.id?'rgba(255,255,255,.92)':'rgba(255,255,255,.42)'};box-shadow:${m.id===cur.id?'0 10px 24px rgba(70,58,44,.12)':'none'}">
+      <span class="row" style="justify-content:space-between;gap:8px;width:100%"><span style="font-size:12px;color:var(--muted)">${m.id}</span>${chip(m.st)}</span>
+      <span style="font-size:15px;font-weight:600">${esc(m.title)}</span><span style="font-size:12px;color:var(--muted)">${esc(m.place)} · ${m.ago}</span></button>`).join('')}
+  </div>
+  <div class="g card" style="flex:999 1 420px;min-width:0;display:flex;flex-direction:column;gap:20px">
+    <div class="wrap" style="gap:20px">
+      <div style="flex:1 1 220px;aspect-ratio:4/3;border-radius:20px;display:grid;place-items:center;background:${CATS[cur.cat].photo};color:rgba(47,43,39,.45)">${icon(cur.cat,'', 'width:56px;height:56px;stroke-width:1.3')}</div>
+      <div style="flex:2 1 260px;min-width:0">
+        <div class="row wrap" style="gap:8px"><span class="label">${cur.id} · ${CATS[cur.cat].label}</span>${chip(cur.st)}</div>
+        <h2 style="margin-top:8px;font-size:24px;font-weight:600">${esc(cur.title)}</h2><div style="font-size:14px;color:var(--muted);margin-top:4px">${esc(cur.place)}</div>
+        <div class="wrap" style="gap:10px;margin-top:16px">${[['Residents affected',cur.votes],['Assigned to',cur.who],['Target date',cur.due]].map(([k,v2]) => `<div class="inner" style="border-radius:14px;padding:10px 14px"><div style="font-size:11px;color:var(--muted)">${k}</div><div style="font-size:15px;font-weight:600">${esc(v2)}</div></div>`).join('')}</div>
+        <button type="button" class="vote" data-act="vote" data-id="${cur.id}" aria-pressed="${!!S.up[cur.id]}" style="margin-top:14px;padding:0 16px;width:auto">${icon('up','', 'width:14px;height:14px;stroke-width:2.4')}${S.up[cur.id]?'You added “me too”':'Me too'}</button>
+      </div>
+    </div>
+    <div><h3 style="margin:0 0 12px;font-size:16px;font-weight:600">Progress</h3>
+      <ol class="timeline">${STEP_LABELS.map((l,k) => `<li class="${k<idx?'done':k===idx?'now':'todo'}"><div class="rail"><span class="dotx"></span><span class="ln" style="animation-delay:${k*.12}s"></span></div><div class="t"><b>${l}</b><span>${k<=idx?STEP_NOTES[k]:'Pending'}</span></div></li>`).join('')}</ol>
+    </div>
+    ${cur.st === 'resolved' ? `<div class="inner" style="padding:18px">
+      <div style="font-size:15px;font-weight:600">Is it really fixed?</div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px">
+        <div style="aspect-ratio:16/10;border-radius:14px;background:linear-gradient(160deg,#8E9A8A,#5E6B5A);display:flex;align-items:flex-end;padding:8px"><span class="chip" style="background:rgba(0,0,0,.4);color:#fff">Before</span></div>
+        <div style="aspect-ratio:16/10;border-radius:14px;background:linear-gradient(160deg,#D5DCCF,#AEBBA6);display:flex;align-items:flex-end;padding:8px"><span class="chip" style="background:rgba(0,0,0,.4);color:#fff">After</span></div>
+      </div>
+      <p style="font-size:14px;color:var(--ink-2);margin-top:12px">${v==='yes'?'Thanks! You confirmed this fix. The issue is now closed.':v==='no'?'Reopened. The ward office has been notified and must respond within 24 hours.':'Check the before and after photos, then tell us if the problem is gone.'}</p>
+      <div class="wrap" style="gap:10px;margin-top:12px"><button class="btn btn-sm" type="button" data-act="verify" style="background:#3F5A37;color:#fff">Yes, it’s fixed</button><button class="btn btn-light btn-sm" type="button" data-act="reopen">No, reopen it</button></div>
+    </div>` : ''}
+  </div>
+</section>`;
+}
+
+function AppMap(){
+  const all = allIssues();
+  const shown = all.filter((i) => S.filter === 'all' || (S.filter === 'open' ? (i.st === 'reported' || i.st === 'ack') : i.st === S.filter));
+  const cur = shown.find((i) => i.id === S.pin) || shown[0];
+  return `
+<section class="in" style="display:flex;flex-direction:column;gap:14px">
+  <div class="wrap" style="gap:8px" role="group" aria-label="Filter map">${[['all','All issues'],['open','Open'],['progress','In progress'],['resolved','Resolved']].map(([id,l]) => `<button type="button" class="sel g" data-act="filter" data-id="${id}" aria-pressed="${S.filter===id}" style="padding:11px 18px;border-radius:999px;font-size:14px;font-weight:600;color:var(--ink)">${l} · ${all.filter((i)=>id==='all'||(id==='open'?(i.st==='reported'||i.st==='ack'):i.st===id)).length}</button>`).join('')}</div>
+  <div class="g map">
+    <svg class="bg" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M760 -10 C800 120 900 200 1010 220 L1010 -10 Z" fill="#CFDCE3"/>
+      <rect x="60" y="60" width="200" height="140" rx="18" fill="#DFD8CC"/><rect x="330" y="420" width="180" height="130" rx="18" fill="#D6DFCF"/><rect x="560" y="80" width="150" height="120" rx="18" fill="#DFD8CC"/><rect x="760" y="380" width="190" height="160" rx="18" fill="#D6DFCF"/><rect x="70" y="330" width="160" height="200" rx="18" fill="#DFD8CC"/>
+      <path d="M-10 290 C200 260 420 330 640 280 S900 230 1010 300" stroke="#fff" stroke-width="30" fill="none"/><path d="M300 -10 C320 200 280 400 320 610" stroke="#fff" stroke-width="18" fill="none"/><path d="M700 -10 C680 200 740 420 690 610" stroke="#fff" stroke-width="14" fill="none"/><path d="M-10 120 L1010 160" stroke="#fff" stroke-width="10" fill="none"/><path d="M-10 480 C300 470 600 520 1010 500" stroke="#fff" stroke-width="10" fill="none"/>
+    </svg>
+    <div style="position:absolute;left:40px;top:300px;font-size:12px;font-weight:700;color:#8A837A;letter-spacing:.16em">NH-16</div>
+    <div style="position:absolute;right:60px;top:40px;font-size:12px;font-weight:700;color:#4F6A78;letter-spacing:.16em">BAY OF BENGAL</div>
+    ${shown.map((i) => `<button type="button" class="pin" data-act="pin" data-id="${i.id}" aria-pressed="${cur && i.id===cur.id}" aria-label="${esc(i.title)}, ${ST[i.st].label}" style="left:${i.x};top:${i.y}"><i style="background:${ST[i.st].pin}"></i></button>`).join('')}
+    ${cur ? `<div class="g in" style="position:absolute;left:20px;bottom:20px;width:min(340px,calc(100% - 40px));border-radius:22px;padding:18px">
+      <div class="row" style="justify-content:space-between;gap:8px"><span style="font-size:12px;color:var(--muted)">${cur.id} · ${CATS[cur.cat].label}</span>${chip(cur.st)}</div>
+      <div style="font-size:17px;font-weight:600;margin-top:6px">${esc(cur.title)}</div><div style="font-size:13px;color:var(--muted);margin-top:2px">${esc(cur.place)} · ${cur.votes} residents</div>
+      <div class="wrap" style="gap:8px;margin-top:12px"><button class="btn btn-dark btn-sm" type="button" data-act="open" data-id="${cur.id}">View details</button><button class="vote" type="button" data-act="vote" data-id="${cur.id}" aria-pressed="${!!S.up[cur.id]}" aria-label="Me too">${icon('up','', 'width:14px;height:14px;stroke-width:2.4')}${cur.votes}</button></div>
+    </div>` : `<div class="g" style="position:absolute;left:20px;bottom:20px;border-radius:22px;padding:18px;font-size:14px">No issues match this filter.</div>`}
+    <div class="g legend" style="position:absolute;right:20px;top:20px;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:600">${Object.values(ST).map((s) => `<span><i style="background:${s.pin}"></i>${s.label}</span>`).join('')}</div>
+  </div>
+</section>`;
+}
+
+function AppCommunity(){
+  return `
+<section class="in wrap" style="gap:20px;align-items:flex-start">
+  <div style="flex:999 1 420px;min-width:0;display:flex;flex-direction:column;gap:14px">
+    <h2 style="font-size:19px;font-weight:600">Upcoming drives</h2>
+    ${EVENTS.map((e) => { const on = !!S.joined[e.id]; return `<div class="g lift wrap" style="border-radius:24px;padding:18px;gap:18px;align-items:center">
+      <div style="width:64px;height:70px;flex:none;border-radius:18px;background:rgba(255,255,255,.75);display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font-size:11px;letter-spacing:.14em;color:var(--muted)">${e.mon}</span><span style="font-size:24px;font-weight:300">${e.day}</span></div>
+      <div style="flex:1 1 200px;min-width:0"><div style="font-size:16px;font-weight:600">${e.title}</div><div style="font-size:13px;color:var(--muted);margin-top:2px">${e.place} · ${e.time}</div><div style="font-size:13px;color:var(--ink-2);margin-top:6px">${e.count + (on?1:0)} volunteers joined</div></div>
+      <button class="btn" type="button" data-act="join" data-id="${e.id}" aria-pressed="${on}" style="min-width:116px;background:${on?'#3F5A37':'var(--ink)'};color:#fff">${on?'Joined ✓':'Join'}</button>
+    </div>`; }).join('')}
+  </div>
+  <div style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:20px">
+    <div class="g card"><h2 style="font-size:17px;font-weight:600">Green ward leaderboard</h2>
+      <div style="margin-top:14px;display:flex;flex-direction:column;gap:12px">${BOARD.map(([n,s],k) => `<div><div class="row" style="justify-content:space-between;font-size:14px"><b style="font-weight:600">${n}</b><span style="color:var(--ink-2)">${s} pts</span></div><div class="track" style="margin-top:6px"><span style="width:${Math.round(s/9)}%;background:${k===0?'var(--accent)':'#B8AE9F'};animation-delay:${k*.08}s"></span></div></div>`).join('')}</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:12px">Points from resolved issues and drives · sample data</div></div>
+    <div class="g card"><h2 style="font-size:17px;font-weight:600">Your badges</h2>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center;margin-top:14px">
+        ${[['camera','First report',1],['leaf','Clean-up crew',1],['check','10 verified fixes',0]].map(([ic,l,on]) => `<div style="background:rgba(255,255,255,${on?.72:.35});border-radius:18px;padding:14px 6px;color:${on?'var(--accent)':'#8A837A'}">${icon(ic,'', 'width:26px;height:26px;stroke-width:1.8')}<div style="font-size:12px;font-weight:600;margin-top:6px;color:${on?'var(--ink)':'var(--faint)'}">${l}</div></div>`).join('')}
+      </div></div>
+  </div>
+</section>`;
+}
+
+/* =========================================================
+   VIEW: Authority panel
+   ========================================================= */
+const PRI = { High:'#8A3B2E', Medium:'#6E4F1F', Low:'#4A443E' };
+const TESTS = { all:() => true, overdue:(r) => r.over && r.st !== 'resolved', unassigned:(r) => r.who === 'Not assigned', progress:(r) => r.st === 'progress' };
+function Authority(){
+  const all = allIssues();
+  const rows = all.filter(TESTS[S.tab]).sort((a,b) => (b.over - a.over) || (b.votes - a.votes));
+  const cur = issue(S.asel) || all[0];
+  const open = all.filter((r) => r.st !== 'resolved');
+  const byCat = ['garbage','pothole','drainage','water','light'].map((k) => [CATS[k].label, open.filter((r) => r.cat === k).length + ({garbage:10,pothole:8,drainage:5,water:4,light:3})[k]]);
+  const max = Math.max(...byCat.map((x) => x[1]));
+  return `
+<div style="min-height:100vh;padding:20px;display:flex;flex-direction:column;gap:20px">
+<header class="g row wrap" style="border-radius:24px;padding:14px 20px;justify-content:space-between;gap:14px">
+  <div class="row wrap" style="gap:16px"><a href="#/" style="text-decoration:none;font-size:17px;font-weight:600;letter-spacing:.26em">MANA OORU</a><span class="chip" style="background:var(--ink);color:var(--cream);font-size:12px;padding:6px 12px">Authority panel</span><span style="font-size:14px;color:var(--ink-2)">Ward 8 · Madhurawada office</span></div>
+  <div class="row wrap" style="gap:12px"><a href="#/app/home" style="font-size:14px;font-weight:600;text-decoration:none;color:var(--ink-2);padding:10px 4px">Citizen view →</a><span class="row" style="gap:10px"><span class="avatar" style="width:40px;height:40px;background:#B8C2AE;font-size:14px">VK</span><span><b style="display:block;font-size:14px;font-weight:600">V. Kumari</b><span style="font-size:12px;color:var(--muted)">Ward officer</span></span></span></div>
+</header>
+<main style="display:flex;flex-direction:column;gap:20px">
+<h1 class="sr">Authority panel</h1>
+<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+  <div class="g lift kpi in"><div class="label">Open issues</div><div class="v">${open.length + 29}</div><div class="n" style="color:var(--ink-2)">8 new today</div></div>
+  <div class="g lift kpi in d1"><div class="label">Past deadline</div><div class="v" style="color:var(--danger)">${all.filter(TESTS.overdue).length + 3}</div><div class="n" style="color:var(--danger)"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#B4532A;margin-right:6px;animation:blink 1.6s infinite"></span>Needs action</div></div>
+  <div class="g lift kpi in d2"><div class="label">Avg. time to fix</div><div class="v">2.4 days</div><div class="n" style="color:var(--accent-2)">0.8 days faster than Nov</div></div>
+  <div class="g lift kpi in d3"><div class="label">Citizen-verified fixes</div><div class="v">91%</div><div class="n" style="color:var(--ink-2)">3 reopened this month</div></div>
+</div>
+<div class="wrap" style="gap:20px;align-items:flex-start">
+  <section class="g in" style="flex:999 1 640px;min-width:0;border-radius:var(--r-lg);padding:20px">
+    <div class="row wrap" style="justify-content:space-between;gap:12px"><h2 style="font-size:22px;font-weight:600">Issue queue</h2>
+      <div class="wrap" style="gap:6px" role="group" aria-label="Filter queue">${[['all','All'],['overdue','Overdue'],['unassigned','Unassigned'],['progress','In progress']].map(([id,l]) => `<button type="button" class="sel" data-act="tab" data-id="${id}" aria-pressed="${S.tab===id}" style="padding:10px 14px;border-radius:999px;font-size:13px;font-weight:600;background:rgba(255,255,255,.6);color:var(--ink)">${l} · ${all.filter(TESTS[id]).length}</button>`).join('')}</div></div>
+    <div style="margin-top:14px;overflow-x:auto"><table class="t">
+      <thead><tr><th scope="col" style="width:34%">Issue</th><th scope="col" style="width:11%">Priority</th><th scope="col" style="width:9%">Votes</th><th scope="col" style="width:16%">Deadline</th><th scope="col" style="width:14%">Status</th><th scope="col" style="width:16%">Assignee</th></tr></thead>
+      <tbody>${rows.length ? rows.map((r) => `<tr class="${r.id===cur.id?'cur':''}">
+        <td><button type="button" class="plain row" data-act="asel" data-id="${r.id}" style="gap:12px"><span class="tile" style="width:38px;height:38px;border-radius:12px;background:${CATS[r.cat].tint}">${icon(r.cat,'', 'width:18px;height:18px;stroke-width:1.8')}</span><span><b style="display:block;font-size:14px;font-weight:600">${esc(r.title)}</b><span style="font-size:12px;color:var(--muted)">${r.id} · ${esc(r.place)}</span></span></button></td>
+        <td><b style="font-size:12px;color:${PRI[r.pri]}">${r.pri}</b></td><td style="font-weight:600">${r.votes}</td>
+        <td><b style="font-size:13px;color:${r.st==='resolved'?'#3F5A37':r.over?'var(--danger)':'var(--ink-2)'}">${r.st==='resolved'?'Closed':r.sla}</b></td>
+        <td>${chip(r.st)}</td><td style="font-size:13px;color:var(--ink-2)">${esc(r.who)}</td></tr>`).join('') : `<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--muted)">Nothing here. Nice work.</td></tr>`}</tbody>
+    </table></div>
+    <div style="font-size:12px;color:var(--muted);margin-top:10px">Sorted by deadline, then votes · sample data</div>
+  </section>
+  <aside class="g in d1" aria-label="Issue details" style="flex:1 1 340px;min-width:0;border-radius:var(--r-lg);padding:22px;display:flex;flex-direction:column;gap:16px">
+    <div class="row" style="justify-content:space-between;gap:10px"><span class="label">${cur.id} · ${CATS[cur.cat].label}</span>${chip(cur.st)}</div>
+    <h2 style="font-size:22px;font-weight:600">${esc(cur.title)}</h2>
+    <div style="aspect-ratio:16/9;border-radius:18px;display:grid;place-items:center;background:${CATS[cur.cat].photo};color:rgba(47,43,39,.45)">${icon(cur.cat,'', 'width:52px;height:52px;stroke-width:1.3')}</div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;font-size:13px">${[['Location',cur.place],['Deadline',cur.st==='resolved'?'Closed':cur.sla],['Reported by',cur.votes+' residents'],['AI check',CATS[cur.cat].label+' · 92%']].map(([k,v]) => `<div class="inner" style="border-radius:14px;padding:10px 12px"><div style="color:var(--muted)">${k}</div><b style="font-weight:600;display:block;margin-top:2px">${esc(v)}</b></div>`).join('')}</div>
+    <div><label for="assign" style="font-size:13px;font-weight:600">Assign field team</label><select id="assign" class="field" data-assign style="margin-top:6px">${TEAMS.map((t) => `<option ${t===cur.who?'selected':''}>${t}</option>`).join('')}</select></div>
+    <div><div style="font-size:13px;font-weight:600">Update status</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px">${[['ack','Acknowledge'],['progress','Start work'],['resolved','Mark resolved'],['reported','Reset to new']].map(([id,l]) => `<button type="button" class="sel" data-act="status" data-id="${id}" aria-pressed="${cur.st===id}" style="padding:12px 10px;border-radius:12px;font-size:13px;font-weight:700;background:rgba(255,255,255,.78);color:var(--ink)">${l}</button>`).join('')}</div></div>
+    <div aria-live="polite" class="inner" style="font-size:13px;color:var(--ink-2);line-height:1.5;border-radius:14px;padding:12px">${esc(S.note)}</div>
+  </aside>
+</div>
+<div class="wrap" style="gap:20px">
+  <section class="g card in" style="flex:2 1 460px;min-width:0">
+    <div class="row wrap" style="justify-content:space-between;gap:10px"><h2 style="font-size:17px;font-weight:600">Reported vs resolved · last 8 weeks</h2><span class="row" style="gap:16px;font-size:12px;font-weight:600"><span class="row" style="gap:6px"><span style="width:14px;height:3px;background:#B8AE9F"></span>Reported</span><span class="row" style="gap:6px"><span style="width:14px;height:3px;background:var(--accent)"></span>Resolved</span></span></div>
+    <svg role="img" aria-label="Weekly reports rose from about 60 to 92; resolved rose from 38 to 88" viewBox="0 0 700 220" style="width:100%;height:220px;margin-top:14px">
+      <line x1="0" y1="200" x2="700" y2="200" stroke="rgba(47,43,39,.12)"/><line x1="0" y1="130" x2="700" y2="130" stroke="rgba(47,43,39,.08)"/><line x1="0" y1="60" x2="700" y2="60" stroke="rgba(47,43,39,.08)"/>
+      <path d="M10 120 L100 110 L190 118 L280 96 L370 90 L460 80 L550 70 L690 56" fill="none" stroke="#B8AE9F" stroke-width="3" stroke-linejoin="round" stroke-dasharray="900" style="animation:draw 1.8s ease-out .3s both"/>
+      <path d="M10 164 L100 150 L190 146 L280 124 L370 112 L460 96 L550 84 L690 64" fill="none" stroke="#5E6B4E" stroke-width="3" stroke-linejoin="round" stroke-dasharray="900" style="animation:draw 1.8s ease-out .5s both"/>
+      <circle cx="690" cy="64" r="6" fill="#5E6B4E"/><text x="10" y="216" font-size="12" fill="#5E574F">Oct 27</text><text x="640" y="216" font-size="12" fill="#5E574F">Dec 15</text>
+    </svg><div style="font-size:12px;color:var(--muted)">Sample data</div>
+  </section>
+  <section class="g card in d1" style="flex:1 1 300px;min-width:0"><h2 style="font-size:17px;font-weight:600">Open issues by category</h2>
+    <div style="margin-top:16px;display:flex;flex-direction:column;gap:14px">${byCat.map(([l,n],k) => `<div><div class="row" style="justify-content:space-between;font-size:14px"><b style="font-weight:600">${l}</b><span style="color:var(--ink-2)">${n}</span></div><div class="track" style="margin-top:6px"><span style="width:${Math.round(n/max*100)}%;background:${k===0?'var(--accent)':'#B8AE9F'}"></span></div></div>`).join('')}</div>
+  </section>
+</div>
+</main>
+</div>`;
+}
+
+/* =========================================================
+   VIEW: Mobile app home
+   ========================================================= */
+function Mobile(){
+  return `
+<main class="phonewrap"><h1 class="sr">Mana Ooru mobile home</h1><div class="ph">
+  <div class="in row" style="justify-content:space-between"><div><div class="label">Namaskaram</div><div style="font-size:22px;font-weight:600;letter-spacing:.2em">LAKSHMI</div></div><div class="row" style="gap:8px"><span class="te" lang="te" style="font-size:13px;color:var(--muted)">మన ఊరు</span><button class="iconbtn" type="button" aria-label="Notifications" data-act="notify" style="width:44px;height:44px">${icon('bell','', 'width:18px;height:18px')}</button></div></div>
+  <a class="g in d1 row" href="#/app/track" style="text-decoration:none;border-radius:24px;padding:12px;gap:12px">
+    <div style="width:108px;height:92px;flex:none;border-radius:16px;position:relative;overflow:hidden;background:linear-gradient(160deg,#CBC2B3,#8E8474)"><div style="position:absolute;left:-10%;right:-10%;top:48%;height:30%;background:#6F675C;transform:skewY(-6deg)"></div><div style="position:absolute;left:34%;top:56%;width:34%;height:14%;border-radius:50%;background:#3E3A34"></div></div>
+    <div style="flex:1;min-width:0"><div style="font-size:12px;color:var(--muted)">Your report · MN-2041</div><div style="font-size:16px;font-weight:600;margin-top:2px">Pothole on Main Road</div><div class="row" style="margin-top:8px;justify-content:space-between">${chip('progress')}<span style="font-size:12px;color:var(--ink-2)">Due 19 Dec</span></div><div class="track" style="height:5px;margin-top:8px"><span style="width:75%;background:#2F5675"></span></div></div>
+  </a>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+    <div class="g in d2" style="border-radius:22px;padding:14px;text-align:center"><div style="font-size:12px;color:var(--muted)">Ward health</div>${ring(82).replace('82%','82')}<div style="font-size:11px;color:var(--muted)">Ward 8 · Madhurawada</div></div>
+    <div class="g in d2" style="border-radius:22px;padding:14px;display:flex;flex-direction:column"><div style="font-size:26px;font-weight:300">27°</div><div style="font-size:12px;color:var(--muted);margin-top:4px">Clear evening</div><div class="row" style="margin-top:auto;font-size:12px;font-weight:600;gap:6px;color:#3F6A8A">${icon('water','', 'width:14px;height:14px')}<span style="color:var(--ink)">Water 6–8 AM</span></div></div>
+  </div>
+  <div class="g in d3" style="border-radius:22px;padding:14px"><div style="font-size:13px;font-weight:600">Alerts for your street</div>
+    <div style="margin-top:8px;display:flex;flex-direction:column;gap:4px">${[['a','Garbage pickup reminders'],['b','Water supply timings'],['c','Clean-up drive invites']].map(([id,l]) => `<div class="row" style="justify-content:space-between;min-height:40px;font-size:14px"><span id="sw-${id}">${l}</span><button class="switch" type="button" role="switch" aria-checked="${S.alerts[id]}" aria-labelledby="sw-${id}" data-act="alert" data-id="${id}"></button></div>`).join('')}</div></div>
+  <div class="g in d3" style="border-radius:22px;padding:14px"><div class="row" style="justify-content:space-between;font-size:13px"><b style="font-weight:600">Issues resolved nearby</b><b style="color:var(--accent-2)">+24%</b></div><svg viewBox="0 0 320 70" style="width:100%;height:62px;margin-top:6px" aria-hidden="true"><path d="M0 58 C30 55 50 44 80 46 S130 30 160 34 S220 14 250 20 S300 6 320 8" fill="none" stroke="#2F2B27" stroke-width="2.2" stroke-dasharray="900" style="animation:draw 1.6s ease-out .4s both"/></svg><div style="font-size:11px;color:var(--muted)">Last 30 days · sample data</div></div>
+  <nav class="g tabbar" aria-label="Mobile app"><a href="#/mobile" aria-label="Home" style="color:var(--ink)">${icon('home','', 'width:22px;height:22px')}</a><a href="#/app/map" aria-label="Issue map">${icon('map','', 'width:22px;height:22px')}</a><a class="fab" href="#/app/report" aria-label="Report an issue">${icon('plus','', 'width:22px;height:22px;stroke-width:2.4')}</a><a href="#/app/track" aria-label="Track reports">${icon('track','', 'width:22px;height:22px')}</a><a href="#/app/community" aria-label="Community">${icon('users','', 'width:22px;height:22px')}</a></nav>
+</div></main>`;
+}
+
+/* =========================================================
+   Router & render
+   ========================================================= */
+function route(){
+  const h = location.hash.replace(/^#/, '');
+  if (h.startsWith('/app')) { const t = h.split('/')[2] || 'home'; return { view:'app', tab: HEADS[t] ? t : 'home' }; }
+  if (h.startsWith('/authority')) return { view:'authority' };
+  if (h.startsWith('/mobile')) return { view:'mobile' };
+  return { view:'landing' };
+}
+let lastKey = '';
+function render(keepScroll){
+  const r = route();
+  const key = r.view + (r.tab || '');
+  const root = document.getElementById('app');
+  const y = window.scrollY;
+  root.innerHTML = r.view === 'app' ? CitizenApp(r.tab) : r.view === 'authority' ? Authority() : r.view === 'mobile' ? Mobile() : Landing();
+  document.title = { landing:'Mana Ooru – Smart Community Platform', app:`${HEADS[r.tab]?.[0] || ''} · Mana Ooru`, authority:'Authority panel · Mana Ooru', mobile:'Mobile app · Mana Ooru' }[r.view];
+  document.getElementById('viewswitch').innerHTML = [['#/','Landing','landing'],['#/app/home','Citizen app','app'],['#/authority','Authority','authority'],['#/mobile','Mobile','mobile']]
+    .map(([href,l,v]) => `<a href="${href}" ${v===r.view?'aria-current="page"':''}>${l}</a>`).join('');
+  if (keepScroll && key === lastKey) window.scrollTo(0, y); else if (key !== lastKey) window.scrollTo(0, 0);
+  lastKey = key;
+  observeReveals();
+}
+/* partial re-render that keeps scroll position (used after clicks) */
+const rerender = () => render(true);
+
+/* Scroll-triggered reveal */
+let io;
+function observeReveals(){
+  if (!document.body.classList.contains('anim')) return;
+  io && io.disconnect();
+  io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('show'); io.unobserve(e.target); } }), { threshold:.12 });
+  document.querySelectorAll('.rv').forEach((el) => io.observe(el));
+}
+
+/* =========================================================
+   Events (delegated)
+   ========================================================= */
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href^="#"]:not([href^="#/"])');
+  if (a) { const t = document.querySelector(a.getAttribute('href')); if (t) { e.preventDefault(); t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } return; }
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const id = el.dataset.id;
+  switch (el.dataset.act) {
+    case 'vote': S.up[id] = !S.up[id]; toast(S.up[id] ? 'Added your “me too”. Thanks for speaking up!' : '“Me too” removed'); break;
+    case 'open': S.sel = id; if (location.hash !== '#/app/track') { location.hash = '#/app/track'; return; } break;
+    case 'cat': S.cat = id; break;
+    case 'sev': S.sev = id; break;
+    case 'photo': S.photo = !S.photo; break;
+    case 'voice': S.voice = !S.voice; if (S.voice) toast('Voice note recorded (demo)'); break;
+    case 'back': if (S.step === 1) { location.hash = '#/app/home'; return; } S.step--; break;
+    case 'next':
+      if (S.step < 3) { S.step++; break; }
+      S.step = 'sending'; rerender();
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const n = 'MN-' + (2048 + S.reports.length);
+        S.reports.unshift({ id:n, cat:S.cat, title:(S.desc || 'New ' + CATS[S.cat].label.toLowerCase() + ' report').split('.')[0].slice(0, 48), place:'Madhurawada bus stop', dist:'0 m', ago:'Just now', st:'reported', votes:1, who:'Not assigned', due:'21 Dec', sla:'4 d left', over:false, pri:S.sev, x:'48%', y:'52%', mine:true });
+        S.newTicket = n; S.step = 'done'; rerender();
+      }, 1700);
+      return;
+    case 'restart': S.step = 1; S.photo = false; S.voice = false; S.desc = undefined; break;
+    case 'metoo': S.up['MN-2041'] = true; S.sel = 'MN-2041'; S.step = 1; toast('Added to MN-2041 instead. 24 residents now.'); if (location.hash !== '#/app/track') { location.hash = '#/app/track'; return; } break;
+    case 'verify': S.verified[S.sel] = 'yes'; toast('Thanks for confirming the fix'); break;
+    case 'reopen': S.verified[S.sel] = 'no'; toast('Issue reopened. The ward office has been notified.'); break;
+    case 'filter': S.filter = id; break;
+    case 'pin': S.pin = id; break;
+    case 'join': S.joined[id] = !S.joined[id]; toast(S.joined[id] ? 'You’re in! We’ll remind you the day before.' : 'You left the drive'); break;
+    case 'tab': S.tab = id; break;
+    case 'asel': S.asel = id; S.note = 'Viewing ' + id + '. Assign a team or update its status.'; break;
+    case 'status': { const c = issue(S.asel); S.ast[S.asel] = id; S.note = id === 'resolved' ? `${S.asel} marked resolved. The after photo was sent to ${c.votes} residents to confirm the fix.` : `${S.asel} is now “${ST[id].label}”. Residents following it were notified.`; toast('Status updated'); break; }
+    case 'alert': S.alerts[id] = !S.alerts[id]; break;
+    case 'notify': toast('MN-2041: crew is on site · 2 h ago'); return;
+    default: return;
+  }
+  rerender();
+});
+document.addEventListener('change', (e) => {
+  if (e.target.matches('[data-assign]')) { S.awho[S.asel] = e.target.value; S.note = `${S.asel} assigned to ${e.target.value}. They have been notified by SMS.`; toast('Team assigned'); rerender(); }
+  if (e.target.matches('[data-file]') && e.target.files.length) { S.photo = true; rerender(); }
+});
+document.addEventListener('input', (e) => {
+  if (e.target.matches('[data-desc]')) S.desc = e.target.value;
+  if (e.target.matches('[data-search]')) {
+    const q = e.target.value.trim().toLowerCase();
+    document.querySelectorAll('[data-list] [data-text]').forEach((el) => { el.style.display = !q || el.dataset.text.includes(q) ? '' : 'none'; });
+  }
+});
+window.addEventListener('hashchange', () => { if (route().view === 'app' && route().tab === 'report' && S.step === 'done') S.step = 1; render(false); document.getElementById('app').focus({ preventScroll:true }); });
+
+/* Boot */
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (!reduce && 'IntersectionObserver' in window) document.body.classList.add('anim');
+render(false);
+setTimeout(() => document.getElementById('splash').classList.add('hide'), reduce ? 0 : 900);
+</script>
+</body>
+</html>
